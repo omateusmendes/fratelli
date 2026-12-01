@@ -72,12 +72,13 @@
     scrollbar-color: #9c7622 var(--color-ink);
   }
 
-  /* Desempenho: seções abaixo da dobra e o rodapé só têm estilo, layout e
-     pintura calculados quando chegam perto da tela (menos Total Blocking Time).
+  /* Desempenho: seções abaixo da dobra só têm estilo, layout e pintura
+     calculados quando chegam perto da tela (menos Total Blocking Time).
      O tamanho estimado evita saltos na barra de rolagem; depois de renderizada,
-     a seção lembra a altura real (auto). */
-  main > section:nth-child(n + 3),
-  body > footer {
+     a seção lembra a altura real (auto).
+     O rodapé fica de fora: sem o fundo pintado, o teste de contraste do
+     Lighthouse lia os textos claros sobre branco (falso positivo). */
+  main > section:nth-child(n + 3) {
     content-visibility: auto;
     contain-intrinsic-size: auto 700px;
   }
