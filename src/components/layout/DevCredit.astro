@@ -1,6 +1,9 @@
 ---
 /**
  * Assinatura do desenvolvedor (Zekto), usada no rodapé e na /bio.
+ * - Rodapé das páginas do site: só a logo estática (`animated` desligado),
+ *   sem nenhum script.
+ * - /bio: `animated`, com a assinatura animada carregada sob demanda (abaixo).
  *
  * Como funciona (pensado para o PageSpeed):
  * 1. O HTML de cada página leva só uma moldura estática do mesmo tamanho da
@@ -22,21 +25,24 @@ import zektoLogo from '@/assets/brand/zekto-logo-branco.svg';
 
 interface Props {
   class?: string;
+  /** Carrega a assinatura animada sob demanda (usado só na /bio). */
+  animated?: boolean;
 }
 
-const { class: className } = Astro.props;
+const { class: className, animated = false } = Astro.props;
 const ZEKTO_URL = 'https://zekto.com.br';
 const ZEKTO_LABEL = 'Zekto — sites personalizados por assinatura. Conheça nosso site.';
 ---
 
 <div class:list={['dev-credit flex items-center', className]}>
-  <div class="zk-slot" data-zekto-slot>
+  <div class="zk-slot" data-zekto-slot={animated ? '' : undefined}>
     <a class="zk-static" href={ZEKTO_URL} aria-label={ZEKTO_LABEL}>
       <img src={zektoLogo.src} alt="" width="104" height="31" loading="lazy" decoding="async" />
     </a>
   </div>
 </div>
 
+{animated && (
 <script is:inline>
   (function () {
     var KEY = 'zekto.signature.seen.v1';
@@ -102,6 +108,7 @@ const ZEKTO_LABEL = 'Zekto — sites personalizados por assinatura. Conheça nos
     }
   })();
 </script>
+)}
 
 <style is:global>
   /* Moldura com o mesmo tamanho da assinatura animada: a troca não desloca o layout. */
