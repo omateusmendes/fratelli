@@ -93,7 +93,7 @@ const widthsFor = (w: number) => {
             formats={['avif', 'webp']}
             widths={widthsFor(photo.src.width)}
             sizes={sizes}
-            loading={i === 0 ? 'eager' : 'lazy'}
+            loading={i === 0 && priority ? 'eager' : 'lazy'}
             fetchpriority={i === 0 && priority ? 'high' : 'auto'}
             decoding="async"
             pictureAttributes={{ class: 'block h-full w-full' }}
