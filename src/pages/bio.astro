@@ -1,0 +1,224 @@
+---
+/**
+ * /bio — página do link na bio do Instagram (@fratellipremiumhotel).
+ *
+ * Feita para o navegador interno do Instagram, que costuma abrir a página
+ * "com zoom":
+ * - nada mais largo que a tela (overflow lateral faz o navegador reenquadrar);
+ * - tamanhos em rem e sem alturas fixas, para aguentar a fonte ampliada do sistema;
+ * - altura com svh/dvh (nunca vh) e respiro para o notch (safe-area);
+ * - links na mesma aba (abas novas abrem mal dentro do Instagram);
+ * - nenhum elemento fixo e nenhum JavaScript próprio.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Logo from '@/components/layout/Logo.astro';
+import DevCredit from '@/components/layout/DevCredit.astro';
+import Icon, { type IconName } from '@/components/icons/Icon.astro';
+import { hotel } from '@/data/hotel';
+import { reviews } from '@/data/reviews';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import suiteThumb from '@/assets/fotos/suite-hidromassagem/suite-hidromassagem-quarto-06-cama-casal-extragrande-fratelli-premium-hotel-eloi-mendes.webp';
+
+const whatsappUrl = buildWhatsAppUrl(
+  'Olá! Vim pelo Instagram do Fratelli Premium Hotel e gostaria de consultar disponibilidade.',
+);
+
+interface BioLink {
+  href: string;
+  label: string;
+  sub?: string;
+  icon: IconName;
+}
+
+const links: BioLink[] = [
+  { href: '/acomodacoes/', label: 'Conheça as acomodações', sub: 'Duplo, Deluxe e Suíte com Hidromassagem', icon: 'bed-double' },
+  { href: hotel.bookingUrl, label: 'Reservar pelo Booking.com', sub: 'Reserva online em poucos cliques', icon: 'star' },
+  { href: hotel.directionsUrl, label: 'Como chegar', sub: `${hotel.address.street} · ${hotel.address.district}`, icon: 'navigation' },
+  { href: `tel:${hotel.phone.e164}`, label: 'Ligar para a recepção', sub: hotel.phone.display, icon: 'phone' },
+  { href: '/', label: 'Visite o site', sub: 'fratellipremiumhotel.com.br', icon: 'arrow-up-right' },
+];
+
+function formatScore(score: number) {
+  return score.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+const year = new Date().getFullYear();
+---
+
+<BaseLayout
+  title="Fratelli Premium Hotel | Links oficiais"
+  description="Reserve pelo WhatsApp, conheça as acomodações e veja como chegar ao Fratelli Premium Hotel, em Elói Mendes (MG)."
+  noindex
+  bare
+>
+  <div class="bio-page on-dark relative isolate flex min-h-[100svh] flex-col items-center overflow-x-clip bg-ink text-cream">
+    <!-- Padrão de arcos da marca e brilho dourado, bem sutis -->
+    <svg class="absolute inset-0 -z-10 h-full w-full" aria-hidden="true">
+      <defs>
+        <pattern id="bio-arches" width="90" height="400" patternUnits="userSpaceOnUse">
+          <rect x="22" y="50" width="46" height="140" rx="23" fill="none" stroke="#c99a2e" stroke-opacity="0.09" stroke-width="1"></rect>
+          <rect x="22" y="230" width="46" height="140" rx="23" fill="none" stroke="#c99a2e" stroke-opacity="0.09" stroke-width="1"></rect>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#bio-arches)"></rect>
+    </svg>
+    <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(60%_50%_at_50%_20%,rgb(201_154_46/0.16),transparent_70%)]" aria-hidden="true"></div>
+
+    <div class="bio-col flex w-full max-w-[26rem] flex-1 flex-col">
+      <!-- Marca -->
+      <header class="flex flex-col items-center text-center">
+        <h1 class="sr-only">Fratelli Premium Hotel</h1>
+        <Logo layout="stacked" width={188} eager class="max-w-full" />
+        <span class="rule-gold mx-auto mt-6"></span>
+        <p class="mt-5 font-serif text-[1.3rem] leading-snug text-cream">{hotel.tagline}</p>
+        <p class="mt-2 text-[0.9rem] text-cream/65">
+          <Icon name="map-pin" size={14} strokeWidth={1.75} class="mr-1 inline-block align-[-2px] text-gold-light" />{hotel.address.district} · {hotel.address.city}, {hotel.address.state}
+        </p>
+        <p class="mt-4 inline-flex items-center justify-center gap-x-2 rounded-full border border-gold/30 px-4 py-1.5 text-[0.85rem] text-cream/85">
+          <Icon name="star" size={14} strokeWidth={1.75} class="shrink-0 fill-gold-light text-gold-light" />
+          <span><strong class="font-bold text-gold-light">{formatScore(reviews.booking.score)}</strong> no {reviews.booking.platform}</span>
+        </p>
+      </header>
+
+      <!-- Links -->
+      <nav aria-label="Links do Fratelli" class="mt-9">
+        <ul class="flex flex-col gap-3">
+          <li>
+            <a href={whatsappUrl} class="bio-link bio-link--primary bg-gold-metal metal-shine text-ink">
+              <span class="bio-icon bg-ink/90 text-gold-light">
+                <Icon name="whatsapp" size={22} />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-bold">Reservar pelo WhatsApp</span>
+                <span class="block text-[0.85rem] text-ink/75">Fale direto com a recepção</span>
+              </span>
+              <Icon name="arrow-right" size={18} strokeWidth={2} class="shrink-0" />
+            </a>
+          </li>
+          {
+            links.map((link, i) => (
+              <li>
+                <a href={link.href} class="bio-link bio-link--ghost">
+                  {i === 0 ? (
+                    <Image
+                      src={suiteThumb}
+                      alt=""
+                      width={96}
+                      height={96}
+                      densities={[1, 2]}
+                      class="bio-icon object-cover"
+                    />
+                  ) : (
+                    <span class="bio-icon border border-gold/30 text-gold-light">
+                      <Icon name={link.icon} size={20} strokeWidth={1.5} />
+                    </span>
+                  )}
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-bold text-cream">{link.label}</span>
+                    {link.sub && <span class="block break-words text-[0.85rem] text-cream/60">{link.sub}</span>}
+                  </span>
+                  <Icon name="arrow-right" size={18} strokeWidth={1.75} class="shrink-0 text-gold-light/80" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!-- Horários -->
+      <section aria-label="Horários" class="mt-9 grid grid-cols-3 gap-px overflow-hidden rounded-[6px] border border-cream/10 bg-cream/10 text-center">
+        <div class="bg-ink px-2 py-3.5">
+          <p class="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-cream/50">Check-in</p>
+          <p class="mt-1 text-[0.88rem] text-cream">{hotel.schedule.checkIn}</p>
+        </div>
+        <div class="bg-ink px-2 py-3.5">
+          <p class="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-cream/50">Check-out</p>
+          <p class="mt-1 text-[0.88rem] text-cream">{hotel.schedule.checkOut}</p>
+        </div>
+        <div class="bg-ink px-2 py-3.5">
+          <p class="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-cream/50">Recepção</p>
+          <p class="mt-1 text-[0.88rem] text-cream">{hotel.schedule.reception}</p>
+        </div>
+      </section>
+
+      <footer class="mt-auto pt-10 text-center text-[0.78rem] text-cream/45">
+        <a href={hotel.instagram} class="inline-flex min-h-11 items-center gap-1.5 text-cream/70 hover:text-gold-light">
+          <Icon name="instagram" size={15} />
+          {hotel.instagramHandle}
+        </a>
+        <p class="mt-1">© {year} {hotel.name}</p>
+        <DevCredit class="mt-4 justify-center" />
+      </footer>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Fundo escuro também na rolagem elástica do iOS */
+  :global(html:has(.bio-page)),
+  :global(body:has(.bio-page)) {
+    background-color: var(--color-ink);
+  }
+
+  .bio-col {
+    /* Com a fonte do sistema ampliada, palavras longas quebram em vez de alargar a página */
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    min-width: 0;
+    padding-inline: clamp(16px, 5vw, 24px);
+    padding-top: max(2.75rem, calc(env(safe-area-inset-top) + 1.75rem));
+    padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
+  }
+
+  .bio-link {
+    display: flex;
+    align-items: center;
+    /* Ícone, respiros e altura mínima em px: com a fonte ampliada, só o texto cresce */
+    gap: 14px;
+    width: 100%;
+    min-height: 60px;
+    padding: 10px 16px 10px 10px;
+    border-radius: 6px;
+    font-size: 1rem;
+    line-height: 1.3;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.2s var(--ease-out-soft),
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+
+  .bio-link:active {
+    transform: scale(0.985);
+  }
+
+  .bio-link:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+  }
+
+  .bio-link--primary {
+    box-shadow: 0 14px 30px -16px rgb(201 154 46 / 0.6);
+  }
+
+  .bio-link--ghost {
+    border: 1px solid rgb(247 243 236 / 0.12);
+    background-color: rgb(247 243 236 / 0.03);
+  }
+
+  .bio-link--ghost:hover {
+    border-color: rgb(201 154 46 / 0.55);
+    background-color: rgb(247 243 236 / 0.06);
+  }
+
+  .bio-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+  }
+</style>

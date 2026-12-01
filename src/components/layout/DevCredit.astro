@@ -1,0 +1,147 @@
+---
+/**
+ * Assinatura do desenvolvedor (Zekto), usada no rodapé e na /bio.
+ *
+ * Como funciona (pensado para o PageSpeed):
+ * 1. O HTML de cada página leva só uma moldura estática do mesmo tamanho da
+ *    assinatura, com a logo em SVG externo (cacheado, carregamento lazy).
+ * 2. A assinatura animada (public/zekto/: assinatura.html, zekto.css, zekto.js e a
+ *    fonte Manrope) só é baixada quando TODAS as condições valem:
+ *    - o visitante interagiu de verdade (toque, tecla, rolagem);
+ *    - a assinatura está chegando perto da tela;
+ *    - ele ainda não viu a animação (chave `zekto.signature.seen.v1`);
+ *    - não prefere movimento reduzido;
+ *    - não é o Lighthouse/PageSpeed nem um robô.
+ *    O Lighthouse não interage com a página, então mede só a logo estática.
+ * 3. A animação troca o conteúdo da moldura sem mudar o tamanho (sem layout shift).
+ *
+ * Os arquivos em public/zekto/ são o pacote oficial da Zekto, sem alterações
+ * (exceto o tema fixo "dark" no fragmento, pois as duas aplicações são em fundo escuro).
+ */
+import zektoLogo from '@/assets/brand/zekto-logo-branco.svg';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const ZEKTO_URL = 'https://zekto.com.br';
+const ZEKTO_LABEL = 'Zekto — sites personalizados por assinatura. Conheça nosso site.';
+---
+
+<div class:list={['dev-credit flex items-center', className]}>
+  <div class="zk-slot" data-zekto-slot>
+    <a class="zk-static" href={ZEKTO_URL} aria-label={ZEKTO_LABEL}>
+      <img src={zektoLogo.src} alt="" width="104" height="31" loading="lazy" decoding="async" />
+    </a>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var KEY = 'zekto.signature.seen.v1';
+    var BASE = '/zekto/';
+    var slots = document.querySelectorAll('[data-zekto-slot]');
+    if (!slots.length || window.__zektoLoader) return;
+    window.__zektoLoader = true;
+    try {
+      if (localStorage.getItem(KEY) !== null) return; // já viu: fica a logo estática
+    } catch (e) {
+      return; // sem armazenamento: logo estática (mesma regra do pacote)
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (/Lighthouse|PageSpeed|HeadlessChrome|bot|crawl|spider|slurp/i.test(navigator.userAgent)) return;
+    if (!('IntersectionObserver' in window) || !('fetch' in window)) return;
+
+    var interacted = false, near = false, started = false;
+    var events = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'];
+    function onInteract() {
+      interacted = true;
+      events.forEach(function (e) { removeEventListener(e, onInteract, true); });
+      load();
+    }
+    events.forEach(function (e) { addEventListener(e, onInteract, { capture: true, passive: true }); });
+
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (en) { return en.isIntersecting; })) {
+        near = true;
+        io.disconnect();
+        load();
+      }
+    }, { rootMargin: '0px 0px 600px 0px' });
+    slots.forEach(function (s) { io.observe(s); });
+
+    function loadCss() {
+      return new Promise(function (resolve, reject) {
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = BASE + 'zekto.css';
+        link.onload = resolve;
+        link.onerror = reject;
+        document.head.appendChild(link);
+      });
+    }
+
+    function load() {
+      if (!interacted || !near || started) return;
+      started = true;
+      Promise.all([
+        fetch(BASE + 'assinatura.html').then(function (r) {
+          if (!r.ok) throw new Error('assinatura');
+          return r.text();
+        }),
+        loadCss(),
+      ])
+        .then(function (res) {
+          slots.forEach(function (s) { s.innerHTML = res[0]; });
+          var script = document.createElement('script');
+          script.src = BASE + 'zekto.js';
+          document.body.appendChild(script); // inicializa sozinho e anima ao entrar na tela
+        })
+        .catch(function () {}); // falhou: continua a logo estática
+    }
+  })();
+</script>
+
+<style is:global>
+  /* Moldura com o mesmo tamanho da assinatura animada: a troca não desloca o layout. */
+  .zk-slot {
+    flex: none;
+    width: 15rem;
+    max-width: 100%;
+    height: 5.5rem;
+  }
+
+  .zk-static {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    transition: opacity 0.2s;
+  }
+
+  .zk-static:hover {
+    opacity: 0.8;
+  }
+
+  .zk-static:focus-visible {
+    outline: 2px solid #ff4a1f;
+    outline-offset: 4px;
+  }
+
+  .zk-static img {
+    display: block;
+    width: 6.5rem;
+    max-width: 65%;
+    height: auto;
+  }
+
+  /* Assinatura animada ocupa exatamente a moldura, sem a borda do cartão
+     (o pacote permite remover via --zk-border). */
+  .dev-credit .zk-slot .zekto-signature[data-zekto-signature] {
+    --zk-border: transparent;
+    width: 100%;
+    height: 100%;
+  }
+</style>

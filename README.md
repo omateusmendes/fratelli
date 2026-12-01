@@ -18,7 +18,31 @@ Requer Node 22+.
 
 - **Vercel:** importar o repositório. O framework Astro é detectado automaticamente (build `npm run build`, saída `dist`).
 - **Coolify:** Build Pack *Nixpacks* ou *Static*, com comando de build `npm run build` e diretório publicado `dist`.
-- **Domínio do site:** é usado no canonical, no sitemap, no `robots.txt` e na URL da imagem OpenGraph (o WhatsApp busca a prévia por essa URL). Na Vercel e no Coolify ele é detectado sozinho. Quando houver domínio definitivo, defina a variável de ambiente `SITE_URL` (ex.: `https://www.dominio.com.br`) e faça um novo deploy.
+- **Domínio do site:** `https://fratellipremiumhotel.com.br`. É usado no canonical, no sitemap, no `robots.txt` e na URL da imagem OpenGraph (o WhatsApp busca a prévia por essa URL). Na Vercel ele vem do domínio de produção configurado em **Settings → Domains**; para forçar outro, defina a variável `SITE_URL` e faça um novo deploy. Em builds fora da Vercel/Coolify, o padrão já é o domínio definitivo.
+
+## SEO: sitemap.xml, robots.txt e llms.txt
+
+Os três são gerados no build, sempre com o domínio real e a partir dos dados de `src/data/`. Não é preciso editá-los à mão.
+
+| Arquivo | Gerado por | Conteúdo |
+|---|---|---|
+| `/sitemap.xml` | `src/pages/sitemap.xml.ts` | As 8 páginas indexáveis com data e as fotos de cada uma (sitemap de imagens do Google) |
+| `/robots.txt` | `src/pages/robots.txt.ts` | Libera todo o site, inclusive para assistentes de IA (GPTBot, ClaudeBot, PerplexityBot…), e aponta para o sitemap |
+| `/llms.txt` | `src/pages/llms.txt.ts` | Resumo do hotel em Markdown para IAs (padrão llmstxt.org): endereço, contatos, horários, quartos, comodidades, páginas e FAQ |
+
+- **Página nova:** inclua em `src/data/pages.ts`, que alimenta o sitemap e o llms.txt.
+- **Páginas fora da lista:** `/bio` e a 404 ficam de fora de propósito. Elas usam `noindex` e não recebem `Disallow` no robots, porque o Google precisa abrir a página para ler o `noindex`.
+- **Google Search Console:** envie `https://fratellipremiumhotel.com.br/sitemap.xml`. Se o antigo `sitemap-index.xml` estiver cadastrado, remova-o.
+
+## Link da bio do Instagram (`/bio`)
+
+- Endereço para colocar no perfil: **`fratellipremiumhotel.com.br/bio`**.
+- Página própria, sem menu e rodapé do site: `src/pages/bio.astro`. Os links ficam na lista `links` do topo do arquivo; o botão do WhatsApp envia a mensagem "Vim pelo Instagram…", para a recepção saber a origem do contato.
+- Feita para o navegador interno do Instagram:
+  - nada mais largo que a tela, o que evita o "zoom" automático;
+  - continua legível com a fonte do celular ampliada (testado em 150% e 200%);
+  - links abrem na mesma aba.
+- Fica fora do Google (`noindex`), do sitemap e do llms.txt, assim como a 404.
 
 ## Onde editar o conteúdo
 
@@ -69,7 +93,8 @@ Busque por `TODO(hotel)` no código. Antes do lançamento, confirmar:
 - [ ] Link direto da ficha no Booking (hoje usa uma busca)
 - [x] Instagram (@fratellipremiumhotel) e bairro (Jardim Paraíso)
 - [ ] E-mail e CEP (os campos aparecem automaticamente quando preenchidos)
-- [ ] Domínio definitivo (`SITE_URL` e `robots.txt`) e coordenadas exatas do mapa
+- [ ] Apontar o DNS de fratellipremiumhotel.com.br para a Vercel e adicionar o domínio em Settings → Domains
+- [ ] Coordenadas exatas do mapa
 - [ ] Diferenças entre as variantes dos quartos Duplo e Deluxe (climatização, varanda, térreo, camas)
 - [ ] Café da manhã incluso e jantar no restaurante (`flags.breakfastIncluded`, `flags.showDinner`)
 - [x] Horários: check-in a partir das 15h e check-out às 12h
@@ -95,6 +120,6 @@ src/
   data/         conteúdo do hotel
   layouts/      BaseLayout
   lib/          whatsapp.ts (links com mensagem pronta)
-  pages/        / · /sobre · /acomodacoes · /cafe-da-manha · /comodidades · /avaliacoes · /localizacao · /contato · 404
+  pages/        / · /sobre · /acomodacoes · /cafe-da-manha · /comodidades · /avaliacoes · /localizacao · /contato · /bio · 404
   styles/       global.css (tokens de design no @theme)
 ```

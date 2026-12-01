@@ -1,25 +1,176 @@
 ---
+/**
+ * Página 404 — "o quarto que não existe".
+ * Uma porta em arco (o arco do padrão da marca) com a placa dourada Nº 404,
+ * a plaquinha "Não perturbe" balançando na maçaneta e a luz quente escapando
+ * por baixo da porta. Só CSS: nenhuma imagem extra e nenhum JavaScript.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Eyebrow from '@/components/ui/Eyebrow.astro';
 import Button from '@/components/ui/Button.astro';
+import Icon, { type IconName } from '@/components/icons/Icon.astro';
+
+const shortcuts: { href: string; label: string; icon: IconName }[] = [
+  { href: '/acomodacoes/', label: 'Acomodações', icon: 'bed-double' },
+  { href: '/cafe-da-manha/', label: 'Café da manhã', icon: 'coffee' },
+  { href: '/localizacao/', label: 'Localização', icon: 'map-pin' },
+  { href: '/contato/', label: 'Fale com a recepção', icon: 'concierge' },
+];
 ---
 
 <BaseLayout
-  title="Página não encontrada | Fratelli Premium Hotel"
-  description="A página que você procura não foi encontrada."
+  title="Quarto não encontrado | Fratelli Premium Hotel"
+  description="A página que você procura não existe. Volte ao início ou conheça as acomodações do Fratelli Premium Hotel."
   noindex
 >
-  <section class="bg-paper">
-    <div class="container-site flex min-h-[60vh] flex-col items-start justify-center py-24">
-      <Eyebrow>Erro 404</Eyebrow>
-      <h1 class="mt-6 max-w-2xl text-h1">Esta página não está disponível.</h1>
-      <p class="mt-5 max-w-xl text-lead text-stone">
-        O endereço pode ter mudado. Volte ao início ou conheça nossas acomodações.
-      </p>
-      <div class="mt-10 flex flex-wrap gap-3">
-        <Button href="/" variant="dark">Voltar ao início</Button>
-        <Button href="/acomodacoes/" variant="outline">Ver acomodações</Button>
+  <section class="on-dark relative isolate overflow-hidden bg-ink text-cream" aria-labelledby="nf-title">
+    <!-- Padrão de arcos da marca, bem sutil -->
+    <svg class="absolute inset-0 -z-10 h-full w-full text-gold/[0.07]" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 800">
+      <defs>
+        <pattern id="nf-arches" width="90" height="400" patternUnits="userSpaceOnUse">
+          <rect x="22" y="50" width="46" height="140" rx="23" fill="none" stroke="currentColor" stroke-width="1"></rect>
+          <rect x="22" y="230" width="46" height="140" rx="23" fill="none" stroke="currentColor" stroke-width="1"></rect>
+        </pattern>
+      </defs>
+      <rect width="1200" height="800" fill="url(#nf-arches)"></rect>
+    </svg>
+    <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_55%_at_70%_55%,rgb(201_154_46/0.12),transparent_70%)]" aria-hidden="true"></div>
+
+    <div class="container-site grid min-h-[calc(100svh-4.5rem)] items-center gap-14 py-16 sm:py-20 lg:min-h-[calc(100svh-5.25rem)] lg:grid-cols-12 lg:gap-10 lg:py-24">
+      <!-- A porta -->
+      <div class="lg:order-2 lg:col-span-5" aria-hidden="true">
+        <div class="nf-scene relative mx-auto w-[min(15rem,62vw)] sm:w-[17rem]">
+          <div class="nf-frame relative aspect-[5/8] rounded-t-full p-[9px]">
+            <div class="nf-door relative h-full w-full overflow-hidden rounded-t-full">
+              <!-- Almofadas da porta -->
+              <span class="absolute inset-x-[16%] top-[9%] h-[34%] rounded-t-full border border-cream/[0.08]"></span>
+              <span class="absolute inset-x-[16%] bottom-[8%] h-[38%] rounded-[3px] border border-cream/[0.08]"></span>
+
+              <!-- Placa do quarto -->
+              <span class="absolute left-1/2 top-[24%] flex -translate-x-1/2 flex-col items-center rounded-[3px] border border-gold/60 bg-ink/80 px-4 py-2 shadow-[0_8px_24px_-10px_rgb(0_0_0/0.8)]">
+                <span class="text-[0.6rem] font-bold uppercase tracking-[0.3em] text-gold-light/80">Quarto</span>
+                <span class="text-gold-metal font-serif text-[2.4rem] leading-none sm:text-[2.7rem]">404</span>
+              </span>
+
+              <!-- Maçaneta -->
+              <span class="nf-handle absolute right-[13%] top-[57%] size-[14px] rounded-full"></span>
+            </div>
+
+            <!-- Plaquinha "Não perturbe" pendurada na maçaneta -->
+            <span class="nf-hanger absolute right-[calc(13%+9px-34px)] top-[calc(57%+12px)] flex w-[68px] flex-col items-center">
+              <span class="h-5 w-px bg-gold-light/70"></span>
+              <span class="flex w-full flex-col items-center rounded-[4px] bg-cream px-1.5 pb-2.5 pt-2 text-center shadow-[0_10px_20px_-8px_rgb(0_0_0/0.7)]">
+                <span class="mb-1.5 size-2 rounded-full bg-ink/80"></span>
+                <span class="font-serif text-[0.72rem] italic leading-none text-stone">por favor</span>
+                <span class="mt-1 text-[0.62rem] font-bold uppercase leading-tight tracking-[0.12em] text-ink">Não<br />perturbe</span>
+              </span>
+            </span>
+          </div>
+
+          <!-- Luz acesa por baixo da porta -->
+          <span class="nf-light absolute -bottom-2 left-1/2 h-5 w-[120%] -translate-x-1/2 rounded-[50%]"></span>
+          <span class="absolute -bottom-px left-[8%] right-[8%] h-px bg-gradient-to-r from-transparent via-gold-light to-transparent"></span>
+        </div>
+      </div>
+
+      <!-- Texto -->
+      <div class="text-center lg:order-1 lg:col-span-7 lg:text-left">
+        <p class="eyebrow">Erro 404</p>
+        <span class="rule-gold mx-auto mt-5 lg:mx-0"></span>
+        <h1 id="nf-title" class="mt-7 text-h1 !text-cream">
+          Ops! Este quarto <span class="text-gold-metal">não existe</span> no Fratelli.
+        </h1>
+        <p class="mx-auto mt-6 max-w-xl text-lead text-cream/75 lg:mx-0">
+          A porta que você procurou não leva a lugar nenhum, mas os nossos quartos de verdade estão prontos para
+          receber você.
+        </p>
+
+        <div class="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+          <Button href="/" size="lg">Voltar ao início</Button>
+          <Button href="/acomodacoes/" variant="outline-light" size="lg">Ver acomodações</Button>
+        </div>
+
+        <nav aria-label="Atalhos" class="mt-12 border-t border-cream/10 pt-8">
+          <p class="text-[0.75rem] font-bold uppercase tracking-[0.2em] text-cream/55">Ou siga direto para</p>
+          <ul class="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
+            {
+              shortcuts.map((s) => (
+                <li>
+                  <a
+                    href={s.href}
+                    class="inline-flex min-h-11 items-center gap-2 rounded-full border border-cream/15 px-4 text-[0.92rem] text-cream/85 transition-colors hover:border-gold/60 hover:text-gold-light"
+                  >
+                    <Icon name={s.icon} size={16} strokeWidth={1.5} class="text-gold-light" />
+                    {s.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /* Moldura dourada e folha da porta */
+  .nf-frame {
+    background: var(--gradient-gold);
+    background-size: 100% 100%;
+    box-shadow:
+      0 30px 60px -30px rgb(0 0 0 / 0.9),
+      0 0 0 1px rgb(201 154 46 / 0.25);
+  }
+
+  .nf-door {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.04), transparent 40%),
+      linear-gradient(90deg, #2c2a2b, #252324 55%, #201e1f);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.5);
+  }
+
+  .nf-handle {
+    background: var(--gradient-gold);
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.6),
+      inset 0 1px 0 rgb(255 255 255 / 0.4);
+  }
+
+  /* "Não perturbe" balançando de leve */
+  .nf-hanger {
+    transform-origin: 50% 0;
+    animation: nf-swing 3.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes nf-swing {
+    from {
+      transform: rotate(-7deg);
+    }
+    to {
+      transform: rotate(6deg);
+    }
+  }
+
+  /* Luz quente escapando por baixo da porta, "respirando" */
+  .nf-light {
+    background: radial-gradient(closest-side, rgb(233 199 102 / 0.55), rgb(201 154 46 / 0.15) 60%, transparent);
+    filter: blur(6px);
+    animation: nf-glow 4.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes nf-glow {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf-hanger,
+    .nf-light {
+      animation: none;
+    }
+  }
+</style>

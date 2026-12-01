@@ -64,8 +64,37 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scroll-padding-top: 6rem;
+    /* Barra de rolagem da marca: trilho ink e alça dourada (Chrome, Edge, Firefox) */
+    scrollbar-width: thin;
+    scrollbar-color: #9c7622 var(--color-ink);
+  }
+
+  /* Safari (macOS) e Chromium antigo: mesma barra via pseudo-elementos.
+     No celular a barra nativa continua (só aparece durante a rolagem). */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-ink);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #9c7622;
+    border: 2px solid var(--color-ink);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gold);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--color-ink);
   }
 
   @media (prefers-reduced-motion: no-preference) {

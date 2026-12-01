@@ -1,0 +1,86 @@
+/* Fonte aberta, servida localmente. Licença SIL OFL em assets/fonts. */
+@font-face {
+  font-family: 'Zekto Manrope';
+  src: url('assets/fonts/Manrope.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+/* Componente isolado. Tamanho fixo durante toda a sequência. */
+.zekto-signature {
+  --zk-ink: #0f0f10;
+  --zk-paper: #f6f3ee;
+  box-sizing: border-box;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: 20rem;
+  max-width: 100%;
+  height: 7rem;
+  overflow: hidden;
+  border: 1px solid var(--zk-border, #0f0f101a);
+  border-radius: 4px;
+  background: var(--zk-surface, transparent);
+  color: var(--zk-color, inherit);
+  text-decoration: none;
+  font-family: 'Zekto Manrope', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Auto é resolvido pelo JS a partir do fundo composto dos ancestrais.
+   Tema explícito funciona também sem JavaScript. A superfície é transparente. */
+.zekto-signature[data-zk-theme="light"],
+.zekto-signature[data-zk-resolved-theme="light"]:not([data-zk-theme="dark"]) { --zk-color: #0f0f10; --zk-muted: #65625e; --zk-border: #0f0f101a; }
+.zekto-signature[data-zk-theme="dark"],
+.zekto-signature[data-zk-resolved-theme="dark"]:not([data-zk-theme="light"]) { --zk-color: #f6f3ee; --zk-muted: #c8c4be; --zk-border: #f6f3ee29; }
+/* Visitas seguintes: apenas a marca, sem executar novamente a timeline. */
+.zekto-signature.is-static .zekto-signature__message { animation: none !important; opacity: 0 !important; }
+.zekto-signature.is-static .zekto-signature__brand { animation: none !important; opacity: 1 !important; }
+.zekto-signature.is-static .zekto-signature__line > span { animation: none !important; transform: none !important; }
+.zekto-signature *, .zekto-signature *::before, .zekto-signature *::after { box-sizing: inherit; }
+.zekto-signature:focus-visible { outline: 2px solid #ff4a1f; outline-offset: 4px; }
+.zekto-signature__message, .zekto-signature__brand { grid-area: 1 / 1; text-align: center; }
+.zekto-signature__message { display: block; max-width: 100%; padding: 1rem; font-size: .875rem; font-weight: 450; line-height: 1.3; letter-spacing: -.025em; opacity: 0; }
+/* Duas linhas com hierarquia, ao invés de uma frase com aparência de legenda. */
+.zekto-signature__line { display: block; overflow: hidden; }
+.zekto-signature__line > span { display: block; }
+.zekto-signature__line--strong { font-size: 1.0625rem; font-weight: 800; letter-spacing: -.04em; }
+.zekto-signature__line--quiet { font-size: .8125rem; font-weight: 450; color: var(--zk-muted, currentColor); margin-top: 0; }
+.zekto-signature__brand { display: block; width: 6.5rem; max-width: 65%; }
+.zekto-signature__logo { display: block; width: 100%; height: auto; fill: currentColor; fill-rule: evenodd; overflow: visible; }
+/* Sem JS: SVG oficial estático. Durante/depois da escrita, a MESMA máscara
+   permanece aplicada: não há troca para outra imagem no último quadro. */
+.zekto-signature:not(.is-ready) .zekto-signature__art { mask: none; }
+.zekto-signature.is-ready:not(.is-visible) .zekto-signature__message--first { opacity: 0; }
+.zekto-signature.is-ready:not(.is-visible) .zekto-signature__brand { opacity: 0; }
+.zekto-signature.is-ready.is-visible .zekto-signature__message--first .zekto-signature__line > span { animation: zk-typeset .4s cubic-bezier(.16,1,.3,1) both; }
+.zekto-signature.is-ready.is-visible .zekto-signature__message--first .zekto-signature__line--strong > span { animation-delay: .06s; }
+/* Uma sequência de 2,5 s. Os textos saem antes da entrada da marca. */
+.zekto-signature.is-ready.is-visible .zekto-signature__message--first { animation: zk-question 2.5s linear both; }
+.zekto-signature.is-ready.is-visible .zekto-signature__message--second { animation: zk-answer 2.5s linear both; }
+.zekto-signature.is-ready.is-visible .zekto-signature__message--second .zekto-signature__line > span { animation: zk-typeset .42s cubic-bezier(.16,1,.3,1) .72s both; }
+.zekto-signature.is-ready.is-visible .zekto-signature__message--second .zekto-signature__line--quiet > span { animation-delay: .8s; }
+.zekto-signature.is-ready.is-visible .zekto-signature__brand { animation: zk-brand-stage 2.5s linear both; }
+/* O campo de chegada foi calculado dentro do contorno: a frente de escrita
+   segue z → ligação → volta superior do e → curva inferior, sem ilhas soltas.
+   script.js atualiza somente o limiar de alpha durante a execução única. */
+@keyframes zk-question {
+  0% { opacity: 0; transform: translateY(0); }
+  10%, 23% { opacity: 1; transform: translateY(0); }
+  31%, 100% { opacity: 0; transform: translateY(-5px); }
+}
+@keyframes zk-answer {
+  0%, 28% { opacity: 0; }
+  36%, 54% { opacity: 1; transform: translateY(0); }
+  63%, 100% { opacity: 0; transform: translateY(-5px); }
+}
+@keyframes zk-typeset { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes zk-brand-stage { 0%, 59.9% { opacity: 0; } 60%, 100% { opacity: 1; } }
+@media (max-width: 360px) { .zekto-signature { width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .zekto-signature .zekto-signature__art { mask: none !important; }
+  .zekto-signature .zekto-signature__message { animation: none !important; opacity: 0 !important; transform: none !important; }
+  .zekto-signature .zekto-signature__brand,
+  .zekto-signature .zekto-signature__line > span { animation: none !important; opacity: 1 !important; transform: none !important; }
+}

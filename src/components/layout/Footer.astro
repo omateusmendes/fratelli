@@ -3,6 +3,7 @@ import { hotel, fullAddress } from '@/data/hotel';
 import { footerNav } from '@/data/nav';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import Logo from './Logo.astro';
+import DevCredit from './DevCredit.astro';
 import Icon from '@/components/icons/Icon.astro';
 
 const year = new Date().getFullYear();
@@ -104,7 +105,9 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="border-t border-cream/10">
-    <div class="container-site flex flex-col gap-2 py-6 text-[0.8rem] text-cream/55 sm:flex-row sm:items-center sm:justify-between">
-      <p>© {year} {hotel.name} · {fullAddress}</p>    </div>
+    <div class="container-site flex flex-col gap-5 py-6 text-[0.8rem] text-cream/55 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {hotel.name} · {fullAddress}</p>
+      <DevCredit />
+    </div>
   </div>
 </footer>
