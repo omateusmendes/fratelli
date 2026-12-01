@@ -63,6 +63,7 @@ const widthsFor = (w: number) => {
     'carousel group/carousel relative isolate h-full w-full overflow-hidden',
     vignette ? 'carousel-vignette bg-ink' : 'bg-sand',
     zoomMode === 'in' && 'carousel-zoom-in',
+    priority && multiple && 'carousel-defer',
     className,
   ]}
   data-carousel={multiple ? variant : undefined}
@@ -209,6 +210,15 @@ const widthsFor = (w: number) => {
   .carousel-zoom-in .carousel-img {
     transform: scale(var(--carousel-zoom));
     transition: none;
+  }
+
+  /* Carrossel do topo (priority): as fotos seguintes só existem para o navegador
+     depois da primeira interação (.motion-ok, ver BaseLayout). Com display:none,
+     a imagem lazy não é baixada e não disputa banda com a foto principal (LCP e
+     Speed Index). A troca automática só começa depois disso, com tempo de sobra
+     para elas carregarem. */
+  html:not(.motion-ok) .carousel-defer .carousel-slide:not([data-active]) {
+    display: none;
   }
 
   /* Antes do movimento liberado (.motion-ok), a foto ativa fica parada no quadro inicial */
