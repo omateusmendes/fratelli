@@ -72,6 +72,16 @@
     scrollbar-color: #9c7622 var(--color-ink);
   }
 
+  /* Desempenho: seções abaixo da dobra e o rodapé só têm estilo, layout e
+     pintura calculados quando chegam perto da tela (menos Total Blocking Time).
+     O tamanho estimado evita saltos na barra de rolagem; depois de renderizada,
+     a seção lembra a altura real (auto). */
+  main > section:nth-child(n + 3),
+  body > footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 700px;
+  }
+
   /* Safari (macOS) e Chromium antigo: mesma barra via pseudo-elementos.
      No celular a barra nativa continua (só aparece durante a rolagem). */
   ::-webkit-scrollbar {

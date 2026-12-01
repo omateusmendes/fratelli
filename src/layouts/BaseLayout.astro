@@ -39,8 +39,9 @@ const { title, description, breadcrumb, hotelSchema = false, noindex = false, fa
     <link rel="preload" href={latoWoff2} as="font" type="font/woff2" crossorigin />
     <!--
       Movimento sob demanda: animações (zoom lento e troca automática de fotos)
-      só começam após a primeira interação ou alguns segundos depois do carregamento.
-      Assim a primeira renderização fica estável e rápida (Speed Index/LCP).
+      só começam após a primeira interação real (mouse, toque, tecla, rolagem).
+      Sem temporizador: um disparo automático alguns segundos após o load caía
+      dentro da janela medida pelo Lighthouse e somava Total Blocking Time.
     -->
     <script is:inline>
       (function () {
@@ -53,7 +54,6 @@ const { title, description, breadcrumb, hotelSchema = false, noindex = false, fa
           dispatchEvent(new Event('motion-ok'));
         }
         events.forEach(function (e) { addEventListener(e, start, { capture: true, passive: true }); });
-        addEventListener('load', function () { setTimeout(start, 4500); });
       })();
     </script>
     <SEO
